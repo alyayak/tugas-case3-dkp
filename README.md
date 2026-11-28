@@ -1,58 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InventarisKu — Tugas Case 3
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen inventaris barang berbasis **Laravel 13**, **Livewire 4**, **Livewire Flux 2**, **Tailwind CSS 4**, dan **Alpine.js**. Proyek ini dibangun sebagai pemenuhan Tugas Case 3 Mata Kuliah Dasar Komputer dan Pemrograman.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Autentikasi Mandiri (Hash & Auth):** Halaman login, register, dan logout dibangun mandiri tanpa *starter kit*, menggunakan `Hash::make()`, `Auth::attempt()`, dan regenerasi sesi.
+- **Manajemen Inventaris (CRUD):** Tambah, lihat, ubah, pencarian (*real-time search*), filter kategori/kondisi, dan pagination menggunakan Livewire & modal Flux UI.
+- **Soft Delete & Restore:** Menghapus barang ke tab *Tong Sampah* (`deleted_at`), memulihkan data (*restore*), atau menghapus secara permanen (`forceDelete`).
+- **Database Cache:** Halaman Dashboard memanfaatkan `Cache::remember()` (driver `database`) lengkap dengan timestamp cache, tombol *Refresh Cache*, dan invalidasi cache otomatis saat data berubah.
+- **Job, Queue & Schedule:** Audit inventaris di latar belakang melalui `RecordInventoryAuditJob` (`database` queue) serta jadwal pembersihan harian item *soft-delete* lewat `PurgeOldTrashedItemsJob` di `routes/console.php`.
+- **UI Responsif & Siap Port Forwarding:** Layout *mobile-friendly* dengan *collapsible sidebar* Flux, tampilan kartu khusus mobile, serta aset produksi Vite (`npm run build`) dan `trustProxies` agar tampilan tetap rapi saat diakses lewat *port forwarding*.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP `^8.3` (diuji pada PHP `8.5.4`), Laravel Framework `^13.17`
+- **UI & Frontend:** Livewire `^4.4`, Livewire Flux `^2.22`, Tailwind CSS `^4.0`, Alpine.js, Vite `^8.0`
+- **Database:** SQLite (default) / MySQL (Laragon)
+- **Dev & Testing:** PHPUnit `^12.5`, Laravel Pint, Laravel Pail, Concurrently
 
-## Learning Laravel
+## Prasyarat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP >= 8.3 (disarankan 8.5.4)
+- Composer
+- Node.js & NPM
+- Laragon / Git Bash (opsional untuk MySQL & terminal)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Cara Instalasi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone & Masuk ke Direktori Project
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/alyayak/tugas-case3-dkp.git
+cd tugas-case3-dkp
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install Dependency Backend & Frontend
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Konfigurasi Environment (`.env`)
 
-## Code of Conduct
+Salin file `.env.example` menjadi `.env`, lalu buat *application key*:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+copy .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+> Catatan: Proyek ini menggunakan `DB_CONNECTION=sqlite` secara default. Karena `SESSION_DRIVER=database`, `CACHE_STORE=database`, dan `QUEUE_CONNECTION=database` aktif di `.env`, tabel database wajib dimigrasi sebelum aplikasi dijalankan.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Migrasi & Seeding Database
 
-## License
+Jalankan migrasi untuk membuat seluruh tabel (`users`, `sessions`, `cache`, `jobs`, `items`, `audit_logs`) sekaligus mengisi data awal:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan migrate --seed
+```
+
+### 5. Build Aset Frontend & Jalankan Aplikasi
+
+Build aset produksi (disarankan agar Tailwind CSS & Flux tetap rapi saat *port forwarding*):
+
+```bash
+npm run build
+```
+
+Jalankan server Laravel agar bisa diakses lokal maupun lewat *port forwarding*:
+
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Lalu buka di browser: `http://localhost:8000`
+
+Untuk menjalankan *queue worker* (opsional, untuk memproses `RecordInventoryAuditJob`):
+
+```bash
+php artisan queue:work
+```
+
+> Tip: Tersedia juga script dari `composer.json` seperti `composer run dev` untuk mode pengembangan atau `composer run setup` untuk instalasi cepat.
+
+## Akun Demo Lokal
+
+Setelah menjalankan `php artisan migrate --seed`, akun berikut tersedia untuk login:
+
+| Peran | Email | Password |
+| :--- | :--- | :--- |
+| Admin Lab | `admin@inventarisku.test` | `password` |
+| Mahasiswa Demo | `mahasiswa@inventarisku.test` | `password` |
+
+> Segera ubah atau hapus kredensial demo ini sebelum men-deploy aplikasi ke lingkungan produksi.
+
+## Menjalankan Pengujian
+
+```bash
+php artisan test
+```
